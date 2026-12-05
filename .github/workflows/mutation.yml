@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, test]
   schedule:
     - cron: '0 3 * * 0'  # Weekly on Sunday
 
@@ -24,10 +24,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            llvm-18 llvm-18-dev clang-18 \
             libssl-dev zlib1g-dev \
             cmake ninja-build \
-            git curl
+            git curl wget gnupg lsb-release
+          wget -q https://apt.llvm.org/llvm.sh
+          chmod +x llvm.sh
+          sudo ./llvm.sh 18 all
 
       - name: Setup CMake
         uses: lukka/get-cmake@latest
