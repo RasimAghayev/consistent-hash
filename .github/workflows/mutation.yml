@@ -46,7 +46,7 @@ jobs:
             -DCONSISTENT_HASH_BUILD_BENCHMARKS=OFF \
             -DCONSISTENT_HASH_BUILD_EXAMPLES=OFF \
             -DCMAKE_CXX_COMPILER=clang++-19 \
-            -DCMAKE_CXX_FLAGS="-fno-omit-frame-pointer -g -O0" \
+            -DCMAKE_CXX_FLAGS="-fpass-plugin=/usr/lib/mull-ir-frontend-19 -grecord-command-line -fno-omit-frame-pointer -g -O0" \
             -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld"
 
       - name: Build tests
@@ -55,12 +55,11 @@ jobs:
       - name: Run mull
         run: |
           cd build/mull
-          mull-cxx \
-            --test-framework=GoogleTest \
+          mull-runner \
             --workers=4 \
             --timeout=30000 \
-            --mutators=cxx_scalar_value_mutator,cxx_arithmetic_replacement,cxx_logical_connector_replacement,cxx_comparison_operator_replacement \
-            --reporters=IDE,Elements \
+            --reporters=IDE \
+            --reporters=Elements \
             --report-dir=mull-report \
             ./consistent_hash_tests
 
