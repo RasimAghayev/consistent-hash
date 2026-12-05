@@ -65,9 +65,13 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         -Wshadow -Wold-style-cast
         -Wnon-virtual-dtor -Woverloaded-virtual
         -Wsuggest-override
-        -Wduplicated-cond -Wduplicated-branches
-        -Wlogical-op -Wuseless-cast
     )
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        target_compile_options(consistent_hash_impl PRIVATE
+            -Wduplicated-cond -Wduplicated-branches
+            -Wlogical-op -Wuseless-cast
+        )
+    endif()
     # Hardening flags (not in Debug to avoid performance impact)
     if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
         target_compile_options(consistent_hash_impl PRIVATE
