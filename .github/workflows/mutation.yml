@@ -1,0 +1,98 @@
+name: Mutation Testing
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main, test]
+  schedule:
+    - cron: '0 3 * * 0'  # Weekly on Sunday
+
+permissions:
+  contents: read
+
+jobs:
+  mutation-testing:
+    name: Mutation Testing (mull)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libssl-dev zlib1g-dev \
+            cmake ninja-build \
+            git curl wget gnupg lsb-release
+          wget -q https://apt.llvm.org/llvm.sh
+          chmod +x llvm.sh
+          sudo ./llvm.sh 19 all
+          sudo apt-get install -y lld-19
+          curl -fsSLO https://github.com/mull-project/mull/releases/download/0.39.1/Mull-0.39.1-ubuntu-amd64-24.04.deb
+          curl -fsSLO https://github.com/mull-project/mull/releases/download/0.39.1/Mull-19-0.39.1-LLVM-19.1.1-ubuntu-amd64-24.04.deb
+          echo "5a39de65f8e78b93cc9f15fce7b24583af1dd14d84f5b41baf742cc556149617  Mull-0.39.1-ubuntu-amd64-24.04.deb" | sha256sum --check
+          echo "a7bfe52757147e96058c02a4a52685142b16d8478600f92649be5d9fdb03af14  Mull-19-0.39.1-LLVM-19.1.1-ubuntu-amd64-24.04.deb" | sha256sum --check
+          sudo apt-get install -y ./Mull-0.39.1-ubuntu-amd64-24.04.deb ./Mull-19-0.39.1-LLVM-19.1.1-ubuntu-amd64-24.04.deb
+
+      - name: Setup CMake
+        uses: lukka/get-cmake@latest
+
+      - name: Configure with Debug info
+        run: |
+          cmake -S . -B build/mull \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_COMPILER=clang-19 \
+            -DCONSISTENT_HASH_BUILD_TESTS=ON \
+            -DCONSISTENT_HASH_BUILD_BENCHMARKS=OFF \
+            -DCONSISTENT_HASH_BUILD_EXAMPLES=OFF \
+            -DCMAKE_CXX_COMPILER=clang++-19 \
+            -DCONSISTENT_HASH_ENABLE_MULL=ON \
+            -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld"
+
+      - name: Build tests
+        run: cmake --build build/mull --parallel 4 --target consistent_hash_tests
+
+      - name: Run mull
+        run: |
+          cd build/mull
+          mull-runner \
+            --workers=4 \
+            --timeout=30000 \
+            --reporters=IDE \
+            --reporters=Elements \
+            --report-dir=mull-report \
+            ./bin/consistent_hash_tests
+
+      - name: Upload mull report
+        uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: mull-report
+          path: build/mull/mull-report/
+          retention-days: 30
+
+      - name: Comment mutation score on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            const reportPath = 'build/mull/mull-report/mull.json';
+            if (fs.existsSync(reportPath)) {
+              const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+              const total = report.mutation_score?.total_mutants || 0;
+              const killed = report.mutation_score?.killed_mutants || 0;
+              const score = total > 0 ? ((killed / total) * 100).toFixed(2) : 0;
+              
+              const body = `## Mutation Testing Report\n\n**Mutation Score: ${score}%** (${killed}/${total} mutants killed)\n\n<details><summary>Details</summary>\n\n\`\`\`json\n${JSON.stringify(report.mutation_score, null, 2)}\n\`\`\`\n\n</details>`;
+              
+              github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: body
+              });
+            }
