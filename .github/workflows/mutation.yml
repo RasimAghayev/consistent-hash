@@ -61,7 +61,7 @@ jobs:
             --reporters=IDE \
             --reporters=Elements \
             --report-dir=mull-report \
-            ./consistent_hash_tests
+            ./bin/consistent_hash_tests
 
       - name: Upload mull report
         uses: actions/upload-artifact@v5
