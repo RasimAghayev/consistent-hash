@@ -31,8 +31,11 @@ jobs:
           chmod +x llvm.sh
           sudo ./llvm.sh 19 all
           sudo apt-get install -y lld-19
-          curl -1sLf 'https://dl.cloudsmith.io/public/mull-project/mull-stable/setup.deb.sh' | sudo -E bash
-          sudo apt-get install -y mull-19
+          curl -fsSLO https://github.com/mull-project/mull/releases/download/0.39.1/Mull-0.39.1-ubuntu-amd64-24.04.deb
+          curl -fsSLO https://github.com/mull-project/mull/releases/download/0.39.1/Mull-19-0.39.1-LLVM-19.1.1-ubuntu-amd64-24.04.deb
+          echo "5a39de65f8e78b93cc9f15fce7b24583af1dd14d84f5b41baf742cc556149617  Mull-0.39.1-ubuntu-amd64-24.04.deb" | sha256sum --check
+          echo "a7bfe52757147e96058c02a4a52685142b16d8478600f92649be5d9fdb03af14  Mull-19-0.39.1-LLVM-19.1.1-ubuntu-amd64-24.04.deb" | sha256sum --check
+          sudo apt-get install -y ./Mull-0.39.1-ubuntu-amd64-24.04.deb ./Mull-19-0.39.1-LLVM-19.1.1-ubuntu-amd64-24.04.deb
 
       - name: Setup CMake
         uses: lukka/get-cmake@latest
@@ -46,7 +49,7 @@ jobs:
             -DCONSISTENT_HASH_BUILD_BENCHMARKS=OFF \
             -DCONSISTENT_HASH_BUILD_EXAMPLES=OFF \
             -DCMAKE_CXX_COMPILER=clang++-19 \
-            -DCMAKE_CXX_FLAGS="-fpass-plugin=/usr/lib/mull-ir-frontend-19 -grecord-command-line -fno-omit-frame-pointer -g -O0" \
+            -DCONSISTENT_HASH_ENABLE_MULL=ON \
             -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld"
 
       - name: Build tests

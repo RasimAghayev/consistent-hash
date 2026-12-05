@@ -20,6 +20,7 @@ option(CONSISTENT_HASH_BUILD_BENCHMARKS "Build Google Benchmark suite" ON)
 option(CONSISTENT_HASH_BUILD_EXAMPLES "Build example demos" ON)
 option(CONSISTENT_HASH_ENABLE_SANITIZERS "Enable sanitizers in Debug builds" OFF)
 option(CONSISTENT_HASH_ENABLE_COVERAGE "Enable code coverage reporting" OFF)
+option(CONSISTENT_HASH_ENABLE_MULL "Enable Mull mutation instrumentation" OFF)
 option(CONSISTENT_HASH_BUILD_FUZZERS "Build libFuzzer targets" OFF)
 option(CONSISTENT_HASH_BUILD_PROPERTY_TESTS "Build RapidCheck property-based tests" OFF)
 option(CONSISTENT_HASH_ENABLE_SIMD "Enable SIMD-accelerated hashing (AVX2/SSE4.2/NEON)" ON)
@@ -104,6 +105,16 @@ endif()
 if(CONSISTENT_HASH_ENABLE_COVERAGE AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(consistent_hash_impl PRIVATE --coverage -O0 -g)
     target_link_options(consistent_hash_impl PRIVATE --coverage)
+endif()
+
+if(CONSISTENT_HASH_ENABLE_MULL AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    target_compile_options(consistent_hash_impl PRIVATE
+        -fpass-plugin=/usr/lib/mull-ir-frontend-19
+        -grecord-command-line
+        -fno-omit-frame-pointer
+        -g
+        -O0
+    )
 endif()
 
 # libFuzzer support
