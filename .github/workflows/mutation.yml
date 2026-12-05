@@ -29,19 +29,12 @@ jobs:
             git curl wget gnupg lsb-release
           wget -q https://apt.llvm.org/llvm.sh
           chmod +x llvm.sh
-          sudo ./llvm.sh 18 all
+          sudo ./llvm.sh 19 all
+          curl -1sLf 'https://dl.cloudsmith.io/public/mull-project/mull-stable/setup.deb.sh' | sudo -E bash
+          sudo apt-get install -y mull-19
 
       - name: Setup CMake
         uses: lukka/get-cmake@latest
-
-      - name: Install mull
-        run: |
-          git clone https://github.com/mull-project/mull.git /tmp/mull
-          cd /tmp/mull
-          mkdir build && cd build
-          cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local ..
-          make -j4
-          sudo make install
 
       - name: Configure with Debug info
         run: |
@@ -50,7 +43,7 @@ jobs:
             -DCONSISTENT_HASH_BUILD_TESTS=ON \
             -DCONSISTENT_HASH_BUILD_BENCHMARKS=OFF \
             -DCONSISTENT_HASH_BUILD_EXAMPLES=OFF \
-            -DCMAKE_CXX_COMPILER=clang++-18 \
+            -DCMAKE_CXX_COMPILER=clang++-19 \
             -DCMAKE_CXX_FLAGS="-fno-omit-frame-pointer -g -O0" \
             -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld"
 
