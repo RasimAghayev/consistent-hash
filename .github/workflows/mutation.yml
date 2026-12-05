@@ -41,6 +41,7 @@ jobs:
         run: |
           cmake -S . -B build/mull \
             -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_COMPILER=clang-19 \
             -DCONSISTENT_HASH_BUILD_TESTS=ON \
             -DCONSISTENT_HASH_BUILD_BENCHMARKS=OFF \
             -DCONSISTENT_HASH_BUILD_EXAMPLES=OFF \
