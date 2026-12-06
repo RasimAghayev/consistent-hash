@@ -394,7 +394,7 @@ jobs:
           path: build/release/sbom.spdx.json
 
       - name: Sign artifacts with cosign
-        uses: sigstore/cosign-installer@v3
+        uses: sigstore/cosign-installer@v4.1.4
         with:
           cosign-release: 'latest'
 
