@@ -74,13 +74,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Download Doxygen docs
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: doxygen-docs
           path: docs/doxygen/html
 
       - name: Download Sphinx docs
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: sphinx-docs
           path: docs/sphinx/_build/html
