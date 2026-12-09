@@ -1,4 +1,4 @@
-version: 2
+﻿version: 2
 updates:
   # GitHub Actions dependencies
   - package-ecosystem: "github-actions"
@@ -8,6 +8,7 @@ updates:
       day: "monday"
       time: "04:00"
       timezone: "UTC"
+    target-branch: "preview"
     labels:
       - "dependencies"
       - "github-actions"
@@ -31,6 +32,7 @@ updates:
       day: "monday"
       time: "04:00"
       timezone: "UTC"
+    target-branch: "preview"
     labels:
       - "dependencies"
       - "python"
@@ -47,6 +49,7 @@ updates:
       day: "monday"
       time: "04:00"
       timezone: "UTC"
+    target-branch: "preview"
     labels:
       - "dependencies"
       - "docker"
