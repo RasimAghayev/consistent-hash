@@ -112,6 +112,10 @@ jobs:
           restore-keys: |
             ccache-${{ runner.os }}-${{ matrix.build_type }}-${{ matrix.compiler }}-
 
+      - name: Install ccache
+        if: runner.os == 'Linux' && matrix.ccache
+        run: sudo apt-get update && sudo apt-get install -y ccache
+
       - name: Configure ccache
         if: runner.os != 'Windows' && matrix.ccache
         run: |
@@ -221,6 +225,9 @@ jobs:
         with:
           path: ~/.ccache
           key: ccache-sanitize-${{ hashFiles('**/CMakeLists.txt', '**/*.cpp', '**/*.hpp') }}
+
+      - name: Install ccache
+        run: sudo apt-get update && sudo apt-get install -y ccache
 
       - name: Configure with sanitizers
         run: |
