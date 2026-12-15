@@ -1,36 +1,19 @@
 # Security Policy
 
 ## Supported versions
-
-| Version | Supported |
-| ------- | --------- |
-| 1.0.x   | :white_check_mark: |
-| < 1.0   | :x: |
+Only the latest release on `main` receives security fixes.
 
 ## Reporting a vulnerability
+Please **do not** open a public issue. Report privately through GitHub:
+**Security → Report a vulnerability** (https://github.com/RasimAghayev/consistent-hash/security/advisories/new).
 
-Please do **not** file a public issue for security vulnerabilities. Instead,
-use GitHub private vulnerability reporting (Security advisories) or email the
-maintainer at security@example.com.
+Include the affected version or commit, reproduction steps, impact, and any suggested fix.
 
-Include: the affected version, a description of the issue, steps to reproduce,
-and any suggested fix. Do not include secrets, tokens, or credentials.
+## What to expect
+- Acknowledgement within 5 working days.
+- An assessment and, if confirmed, a fix plan within 14 days.
+- Credit in the advisory and `CHANGELOG.md`, unless you prefer to stay anonymous.
 
-## Response timeline
-
-* P0 (critical, exploitable): acknowledge within 24 h, fix as soon as possible.
-* P1 (high): acknowledge within 48 h.
-* P2/P3 (medium/low): acknowledge within 5 business days.
-
-After a report: acknowledge → triage → fix → coordinated disclosure → rotate any
-exposed secrets if applicable.
-
-## Scope
-
-Code, CI workflows, Docker images, dependencies, and build scripts.
-
-## Disclosure
-
-We follow coordinated disclosure: the reporter is credited (unless they prefer
-to remain anonymous), a CVE is requested when appropriate, and the fix is
-released in a new version with a CHANGELOG entry.
+## How this repository is protected
+Dependabot alerts and weekly version updates, CodeQL / Semgrep static analysis, gitleaks secret scanning, and Trivy
+dependency and configuration scanning run in CI.
